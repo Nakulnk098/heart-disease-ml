@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}CardioScan AI — Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="graphs-page">
+    <!-- Header -->
+    <section class="graphs-hero">
+        <h1 class="graphs-title">
+            Classification
+            <span class="hero-gradient">Analytics</span>
+        </h1>
+        <p class="graphs-subtitle">
+            Comprehensive visual analysis of the Heart Disease dataset — from exploratory data analysis
+            through model training to final evaluation metrics across three ML classifiers.
+        </p>
+    </section>
+
+    <!-- Model summary cards -->
+    <section class="metrics-overview">
+        <h2 class="section-heading">Model Performance Summary</h2>
+        <div class="metrics-cards">
+            {% for name, metrics in results_summary.items() %}
+            <div class="metric-card" data-model="{{ name }}">
+                <div class="metric-card-header">
+                    <span class="metric-model-icon">
+                        {% if name == 'XGBoost' %}🚀{% elif name == 'Random Forest' %}🌲{% else %}📐{% endif %}
+                    </span>
+                    <h3 class="metric-model-name">{{ name }}</h3>
+                    {% if name == 'XGBoost' %}<span class="best-badge">Best Model</span>{% endif %}
+                </div>
+                <div class="metric-values">
+                    <div class="metric-item">
+                        <span class="metric-number">{{ "%.1f"|format(metrics['Accuracy'] * 100) }}%</span>
+                        <span class="metric-name">Accuracy</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-number">{{ "%.1f"|format(metrics['F1 Score'] * 100) }}%</span>
+                        <span class="metric-name">F1 Score</span>
+                    </div>
+                    <div class="metric-item">
+                        <span class="metric-number highlight">{{ "%.1f"|format(metrics['AUC-ROC'] * 100) }}%</span>
+                        <span class="metric-name">AUC-ROC</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Category filter -->
+    <section class="graph-filters">
+        <button class="filter-btn active" data-filter="all">All Graphs</button>
+        <button class="filter-btn" data-filter="Exploration">Exploration</button>
+        <button class="filter-btn" data-filter="Evaluation">Evaluation</button>
+        <button class="filter-btn" data-filter="Model Insights">Model Insights</button>
+        <button class="filter-btn" data-filter="Validation">Validation</button>
+    </section>
+
+    <!-- Graphs gallery -->
+    <section class="graphs-gallery">
+        {% for plot in plots %}
+        <div class="graph-card" data-category="{{ plot.category }}" data-index="{{ loop.index0 }}">
+            <div class="graph-card-header">
+                <span class="graph-category-tag">{{ plot.category }}</span>
+                <span class="graph-number">#{{ loop.index }}</span>
+            </div>
+            <div class="graph-image-wrap">
+                <img
+                    src="{{ url_for('static', filename='plots/' + plot.filename) }}"
+                    alt="{{ plot.title }}"
+                    class="graph-image"
+                    loading="lazy"
+                >
+                <div class="graph-overlay">
+                    <span class="zoom-icon">🔍</span>
+                    <span class="zoom-text">Click to expand</span>
+                </div>
+            </div>
+            <div class="graph-info">
+                <h3 class="graph-title">{{ plot.title }}</h3>
+                <p class="graph-description">{{ plot.description }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </section>
+</div>
+
+<!-- Lightbox modal -->
+<div class="lightbox" id="lightbox">
+    <div class="lightbox-backdrop" id="lightbox-backdrop"></div>
+    <div class="lightbox-content">
+        <button class="lightbox-close" id="lightbox-close">✕</button>
+        <img src="" alt="" class="lightbox-image" id="lightbox-image">
+        <div class="lightbox-caption">
+            <h3 id="lightbox-title"></h3>
+            <p id="lightbox-desc"></p>
+        </div>
+        <div class="lightbox-nav">
+            <button class="lightbox-arrow lightbox-prev" id="lightbox-prev">‹</button>
+            <button class="lightbox-arrow lightbox-next" id="lightbox-next">›</button>
+        </div>
+    </div>
+</div>
+{% endblock %}

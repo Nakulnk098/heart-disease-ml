@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}CardioScan AI — Predict Heart Disease{% endblock %}
+
+{% block content %}
+<div class="predict-page">
+    <!-- Hero section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                Heart Disease
+                <span class="hero-gradient">Risk Predictor</span>
+            </h1>
+            <p class="hero-subtitle">
+                Enter patient clinical data below. Our ML ensemble analyzes 13 cardiac indicators
+                using XGBoost, Random Forest, and Logistic Regression to assess heart disease risk.
+            </p>
+        </div>
+        <!-- Model performance badges -->
+        <div class="model-badges">
+            {% for name, metrics in results_summary.items() %}
+            <div class="badge">
+                <span class="badge-name">{{ name }}</span>
+                <span class="badge-score">{{ "%.1f"|format(metrics['AUC-ROC'] * 100) }}%</span>
+                <span class="badge-label">AUC-ROC</span>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <!-- Prediction form -->
+    <form id="prediction-form" class="prediction-form" autocomplete="off">
+        {% for group_id, group_meta in groups.items() %}
+        <div class="form-group-card" data-group="{{ group_id }}">
+            <div class="group-header">
+                <span class="group-icon">{{ group_meta.icon }}</span>
+                <h2 class="group-title">{{ group_meta.title }}</h2>
+            </div>
+            <div class="form-fields">
+                {% for feat, info in feature_info.items() %}
+                {% if info.group == group_id %}
+                <div class="form-field" data-field="{{ feat }}">
+                    <label for="field-{{ feat }}" class="field-label">
+                        {{ info.label }}
+                        {% if info.get('unit') %}<span class="field-unit">({{ info.unit }})</span>{% endif %}
+                    </label>
+                    {% if info.type == 'select' %}
+                    <div class="select-wrapper">
+                        <select id="field-{{ feat }}" name="{{ feat }}" required class="field-input field-select">
+                            <option value="" disabled selected>Select...</option>
+                            {% for val, label in info.options %}
+                            <option value="{{ val }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <span class="select-arrow">▾</span>
+                    </div>
+                    {% else %}
+                    <input
+                        type="number"
+                        id="field-{{ feat }}"
+                        name="{{ feat }}"
+                        required
+                        class="field-input"
+                        placeholder="{{ info.get('placeholder', '') }}"
+                        min="{{ info.min }}"
+                        max="{{ info.max }}"
+                        step="{{ info.step }}"
+                    >
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        <button type="submit" class="submit-btn" id="submit-btn">
+            <span class="btn-content">
+                <span class="btn-icon">🔬</span>
+                <span class="btn-text">Analyze Risk</span>
+            </span>
+            <span class="btn-loader">
+                <span class="loader-dot"></span>
+                <span class="loader-dot"></span>
+                <span class="loader-dot"></span>
+            </span>
+        </button>
+    </form>
+
+    <!-- Result section (hidden initially) -->
+    <section id="result-section" class="result-section hidden">
+        <div id="result-card" class="result-card">
+            <!-- Header -->
+            <div class="result-header" id="result-header">
+                <div class="result-icon-wrap" id="result-icon-wrap">
+                    <span class="result-icon" id="result-icon">❤️</span>
+                </div>
+                <h2 class="result-risk" id="result-risk">LOW RISK</h2>
+                <p class="result-label" id="result-label">No Heart Disease Detected</p>
+            </div>
+
+            <!-- Probability gauge -->
+            <div class="probability-section">
+                <div class="probability-header">
+                    <span class="prob-title">Disease Probability</span>
+                    <span class="prob-value" id="prob-value">0%</span>
+                </div>
+                <div class="probability-bar-track">
+                    <div class="probability-bar-fill" id="prob-bar"></div>
+                </div>
+            </div>
+
+            <!-- All model predictions -->
+            <div class="models-section">
+                <h3 class="section-label">Model Predictions</h3>
+                <div class="models-grid" id="models-grid">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+
+            <!-- Risk flags -->
+            <div class="flags-section" id="flags-section">
+                <h3 class="section-label">Risk Factors Identified</h3>
+                <div class="flags-list" id="flags-list">
+                    <!-- Filled by JS -->
+                </div>
+            </div>
+
+            <!-- Disclaimer -->
+            <div class="result-disclaimer">
+                <span class="disclaimer-icon">⚕️</span>
+                <p>This is an ML prediction for educational purposes only. Always consult a qualified medical professional for diagnosis and treatment.</p>
+            </div>
+
+            <button class="reset-btn" id="reset-btn" type="button">
+                <span>🔄</span> New Prediction
+            </button>
+        </div>
+    </section>
+</div>
+{% endblock %}
